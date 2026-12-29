@@ -1,0 +1,150 @@
+<!doctype html><html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>東京巡り｜東京全域の空と鉄道・首都高</title>
+<link rel="preload" as="fetch" crossorigin href="./atlas/elevation-83729944dd6e.bin">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#0d2336;--blue:#142e44;--foam:#83ebd6;--warm:#ffda94;--glass:#0a2137ec;--line:#ffffff29;--l:max(12px,env(safe-area-inset-left));--r:max(12px,env(safe-area-inset-right));--b:max(5px,env(safe-area-inset-bottom));--t:max(10px,env(safe-area-inset-top));color:white;font:14px system-ui,sans-serif}
+body{margin:0;overflow:hidden;background:var(--ink);user-select:none;-webkit-user-select:none}
+button,a,select,input{font:inherit;color:inherit;touch-action:manipulation}
+button,a,select{cursor:pointer;white-space:nowrap;font-weight:650}
+button,.badge,nav,a{background:var(--glass);border:1px solid var(--line);border-radius:15px;padding:0 14px;min-height:43px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+button:active,button[aria-pressed=true],button.on{background:var(--foam);color:var(--ink)}
+button:disabled{opacity:.55}
+[hidden]{display:none!important}
+canvas#scene{position:fixed;inset:0;z-index:-3;touch-action:none}body:before{content:'';position:fixed;inset:0;background:linear-gradient(#00142494,transparent 33%,transparent 68%,#001426c9);z-index:-1;pointer-events:none}
+header,footer,.hud,.aux,nav,.tray,.row,.split,.keys{display:flex;align-items:center;gap:6px}
+header,footer,.hud,.aux,#hint,#notice{position:fixed;left:var(--l);right:var(--r);justify-content:space-between}
+header{top:var(--t)}
+.brand{font-size:21px;font-weight:780;text-shadow:0 2px 6px #16242e99;letter-spacing:.08em}
+small{display:block;font-size:10px;letter-spacing:.17em;color:var(--foam);font-weight:750}
+nav{padding:4px;gap:2px;border-radius:18px}
+nav button{min-height:37px;border:none;background:none;border-radius:12px}
+nav svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none}
+#routes{color:var(--warm);background:#13283ded;border-color:#ffdd8e86}
+#routes svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.7}
+.aux{justify-content:flex-end;top:calc(var(--t) + 59px);left:auto}
+.aux button,.aux a{font-size:13px;min-height:39px;padding:0 11px}
+.hud{top:calc(var(--t) + 59px);align-items:start;pointer-events:none;gap:4px;right:auto}
+#info{display:block;padding:11px 15px;white-space:normal;min-width:174px;max-width:min(58vw,320px)}
+#title{font-size:18px;font-weight:700;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}
+#status{font-variant-numeric:tabular-nums;font-size:12px}
+#bar{height:3px;border-radius:10px;overflow:hidden;margin:7px 0;background:#ffffff31}
+#fill{background:var(--foam);height:100%;width:0}
+#speed{font-weight:750;font-variant-numeric:tabular-nums;color:var(--warm);font-size:17px}
+#branch{position:fixed;top:calc(var(--t) + 112px);right:var(--r);background:var(--warm);color:var(--ink);font-size:13px;max-width:50vw;white-space:normal}
+#notice{top:43%;margin:auto;width:fit-content;max-width:88vw;color:var(--warm);white-space:normal;z-index:5}
+footer{bottom:calc(var(--b) + 25px);align-items:flex-end}
+footer button{min-width:69px;min-height:53px;touch-action:none}
+.keys{display:grid;grid-template-columns:repeat(2,1fr)}
+.keys button:only-child{grid-column:1/3}
+#center{position:absolute;left:50%;transform:translateX(-50%);bottom:0}
+#play{background:var(--warm);color:var(--ink);font-size:16px;min-width:102px}
+#hint{position:absolute;bottom:calc(100% + 8px);width:max-content;max-width:86vw;margin:auto;text-align:center;white-space:normal;font-size:13px;min-height:30px;padding:5px 12px;line-height:1.5}
+#hint:empty{display:none}
+#credit{font-size:10px;font-weight:500;position:fixed;bottom:var(--b);left:50%;transform:translateX(-50%);border:0;background:none;min-height:19px;padding:0;text-shadow:0 1px 3px #000;color:#f0f6ff}
+#splash{position:fixed;inset:0;background:linear-gradient(140deg,#19445a,#0a1d33);display:grid;place-content:center;justify-items:center;text-align:center;z-index:12}
+#splash strong{font-size:36px;letter-spacing:.15em;padding:6px 0 16px}
+#splash i{width:160px;height:3px;background:#ffffff27;border-radius:8px;overflow:hidden}
+#splash i:before{content:'';display:block;width:42%;height:100%;background:var(--warm);animation:ride 1.3s ease-in-out infinite alternate}
+@keyframes ride{to{transform:translateX(140%)}}
+dialog{background:#f3f5f5;color:var(--ink);border:0;width:min(540px,95vw);max-width:none;max-height:90dvh;overflow:auto;border-radius:22px;padding:0;box-shadow:0 24px 72px #0004;overscroll-behavior:contain}
+dialog::backdrop{background:#03152798}
+.box{padding:18px 20px}
+.dialogHead{position:sticky;top:0;z-index:1;background:#f3f5f5;padding:14px 16px 10px;border-bottom:1px solid #dae1e6}
+.split{justify-content:space-between}
+dialog button,dialog a{color:var(--ink);background:white;border:1px solid #ccd9de;border-radius:12px;min-height:38px;font-size:13px}
+dialog h2{margin:0;font-size:19px}
+dialog p,dialog li{line-height:1.7}
+dialog a{margin:4px 0;white-space:normal;text-decoration:underline;min-height:30px}
+#filters{display:flex;gap:5px;overflow:auto;padding:9px 0 2px;scrollbar-width:thin}
+#filters button{padding:0 12px;min-height:35px}
+#filters button[aria-pressed=true]{background:var(--ink);color:white}
+#find{display:flex;gap:8px;margin-top:8px}
+#find input,#find select{background:#fff;border:1px solid #c6d7dd;border-radius:10px;min-height:42px;padding:0 9px;font-size:16px;min-width:0;width:55%;max-width:100%;user-select:text;-webkit-user-select:auto}
+#find select{width:45%;font-size:13px}
+#result{display:grid;gap:7px;padding:10px 16px 18px;min-height:100px}
+#result button{display:flex;text-align:left;justify-content:space-between;white-space:normal;min-height:59px;padding:9px 13px;background:white}
+#result button[aria-pressed=true]{border-color:#2a9d8e;background:#dcf8ee}
+#result b{font-size:15px}
+#result span.detail{display:block;font-size:12px;font-weight:500;color:#425f70;margin-top:2px}
+#result em{font:700 12px system-ui;color:#17675e}
+#map{width:100%;height:auto;border-radius:14px;touch-action:manipulation;display:block}
+#mapBox{padding:12px 16px}
+#mapBox p{font-size:12px;margin:6px}
+#mapBox button{min-width:40px}
+#here{font-size:13px;font-weight:700}
+@media(min-width:1100px){:root{--l:3vw;--r:3vw;--b:16px;--t:20px}.aux{top:var(--t);right:var(--r)}header{right:calc(var(--r) + 360px)}.hud{right:var(--r)}}
+@media(max-width:1099px){.brand{display:none}.hud{right:var(--r)}.aux{top:var(--t);left:50%;justify-content:center;right:auto;transform:translateX(-50%)}header{justify-content:space-between}nav button{padding:0 9px}#branch{top:calc(var(--t) + 118px)}}
+@media(max-width:1099px){.aux{top:calc(var(--t) + 55px);left:var(--l);right:var(--r);transform:none}.hud{top:calc(var(--t) + 105px)}#branch{top:calc(var(--t) + 151px)}}
+@media(max-width:600px){
+ header{gap:4px}nav{gap:1px;padding:3px;border-radius:15px}nav button{padding:0 9px;min-height:37px;font-size:13px}
+ nav svg{width:16px}#routes{font-size:13px;padding:0 10px;gap:4px}
+ .aux{gap:5px;top:calc(var(--t) + 50px)}
+ .aux button,.aux a{padding:0 10px;min-height:37px;font-size:12px;border-radius:12px}
+ .hud{top:calc(var(--t) + 95px)}#info{padding:9px 11px;min-width:138px;max-width:59vw}#title{font-size:16px}
+ #speed{font-size:15px;min-height:37px;padding:0 9px}
+ #branch{top:calc(var(--t) + 139px);min-height:38px;max-width:32vw;padding:4px 9px;font-size:12px}
+ footer button{min-width:0;min-height:47px;font-size:13px;padding:0 3px}
+ .keys{gap:4px}.keys button{width:clamp(47px,14.5vw,70px)}.keys button:only-child{width:calc(clamp(47px,14.5vw,70px)*2 + 4px)}
+ #center{position:static;transform:none;flex-direction:column-reverse;gap:4px}
+ #center button{width:clamp(75px,23vw,100px);font-size:14px;min-width:0}
+ #hint{font-size:12px;padding:5px 9px}
+ #credit{font-size:10px}
+}
+@media(max-width:420px){nav button{padding:0 7px;gap:3px}nav svg{width:15px}#routes svg{display:none}}
+@media(max-width:385px){nav svg{display:none}nav button{padding:0 9px}#routes{padding:0 9px}.aux button,.aux a{padding:0 7px}}
+@media(max-height:520px) and (orientation:landscape){
+ :root{--t:max(5px,env(safe-area-inset-top));--l:max(7px,env(safe-area-inset-left));--r:max(7px,env(safe-area-inset-right))}
+ header{justify-content:flex-start;gap:6px;right:auto}nav{padding:2px}nav button{font-size:12px;padding:0 9px;min-height:34px}nav svg,#routes svg{display:none}
+ #routes{min-height:39px;font-size:13px}
+ .aux{top:var(--t);right:var(--r);left:auto;transform:none;gap:4px}.aux button,.aux a{padding:0 9px;min-height:37px;font-size:12px}
+ .hud{top:calc(var(--t) + 46px);right:var(--r)}
+ #info{padding:5px 10px;min-width:145px}#title{font-size:14px;margin:0}#bar{margin:4px 0;height:2px}#status{font-size:11px}#tag{display:none}
+ #branch{top:calc(var(--t) + 85px);max-width:31vw;font-size:12px;min-height:34px;padding:3px 11px}
+ #speed{padding:0 12px;min-height:34px;font-size:15px}
+ footer{bottom:calc(var(--b) + 16px)}footer button{min-height:42px;min-width:55px;font-size:13px;padding:0 6px}
+ #center{position:absolute;transform:translateX(-50%);flex-direction:row}#play{min-width:85px;font-size:14px}
+ #hint{bottom:52px;max-width:48vw;font-size:11px;min-height:23px;padding:3px 8px}
+ #credit{font-size:9px;min-height:15px}
+ dialog .dialogHead{padding:8px 14px}dialog h2{font-size:16px}
+}
+@media(max-width:680px) and (orientation:landscape){
+ nav button,#routes,.aux button,.aux a{padding:0 6px;font-size:11px}header{gap:3px}.aux{gap:2px}
+}
+@media(max-width:340px){nav button,#routes,.aux button,.aux a{padding:0 6px;font-size:11px}.keys button{width:44px}}
+@media(max-width:615px) and (orientation:landscape){#center button{width:auto}#center #play{width:70px;min-width:70px}#hint{bottom:50px;max-width:45vw}}
+</style>
+<section id="splash"><small>TOKYO　/　EXPLORER</small><strong>東京巡り</strong><i></i><p id="message">東京の地形を準備中…</p><button id="retry" hidden onclick="location.reload()">再読み込み</button></section>
+<canvas id="scene"></canvas>
+<header><div class="brand"><small>TOKYO　/　EXPLORER</small>東京巡り</div>
+<nav aria-label="乗り物">
+<button id="rail"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M6 11h12M9 15h.1m6 0h.1M9 18l-3 4m9-4 3 4M8 6h8"/></svg>電車</button>
+<button id="car"><svg viewBox="0 0 24 24"><path d="M4 11l2-5q.5-1 2-1h8q1.5 0 2 1l2 5M4 11h16l1 2v5H3v-5zM5 18v2m14-2v2M6 14h2m8 0h2"/></svg>車</button>
+<button id="air"><svg viewBox="0 0 24 24"><path d="M10 9V5q2-7 4 0v4l8 5v2l-8-2v4l2 2v1l-4-1-4 1v-1l2-2v-4l-8 2v-2z"/></svg>飛行機</button>
+<button id="heli"><svg viewBox="0 0 24 24"><path d="M7 4h14m-7 0v4m-5 3q0-3 4-3h2q5 0 7 7 0 2-4 2h-5q-4 0-4-4L2 9V6l2 4zM13 17v3m5-3v3m-8 0h11M16 8v5h5"/></svg>ヘリ</button>
+</nav><button id="routes"><svg viewBox="0 0 24 24"><path d="M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17m6-14v17"/></svg><span id="routeLabel">場所を選ぶ</span>⌄</button></header>
+<div class="aux"><button id="light">昼間</button><button id="view">車外</button><button id="extra">逆方向</button><button id="reset">最初から</button><a href="./?v=14">湾岸版</a></div>
+<div class="hud"><div class="badge" id="info"><small id="tag"></small><div id="title"></div><div id="bar"><div id="fill"></div></div><div id="status"></div></div><div class="badge" id="speed"></div></div>
+<button id="branch" hidden></button><button id="notice" hidden></button>
+<footer><div class="keys" id="left"></div><div class="tray" id="center"><button id="mode">自動</button><button id="play">出発</button></div><div class="keys" id="right"></div><div class="badge" id="hint"></div></footer>
+<button id="credit">国土地理院・国土交通省のデータを加工　｜　出典・遊び方</button>
+<dialog id="chooser" aria-labelledby="chooseTitle"><div class="dialogHead"><div class="split"><h2 id="chooseTitle"></h2><button id="close">閉じる</button></div><div id="filters"></div><div id="find"><select id="groups" aria-label="地域または事業者"></select><input id="search" type="search" placeholder="名前で検索" aria-label="名前で検索"></div></div>
+<div id="mapBox" hidden><canvas id="map" width="840" height="510"></canvas><p>地図上の点をタップして、その上空から飛べます。</p><div class="split"><button id="minus">−</button><span id="here"></span><button id="plus">＋</button></div></div>
+<div id="result"></div></dialog>
+<dialog id="credits"><div class="box"><div class="split"><h2>東京巡り　全域版</h2><button onclick="this.closest('dialog').close()">閉じる</button></div>
+<p>乗り物を選んで、黄色いボタンで自動運転。「場所を選ぶ」「路線を選ぶ」で移動できます。運転ボタンを押すと手動に切り替わります。</p>
+<p>電車は加速・減速をタップして強さを調整。車は加速・減速を長押し、左右で車線変更。「分岐」で進路を選べます。空では左右に旋回、上昇・下降と加減速を組み合わせます。</p>
+<p>鉄道の2024年データを基にした都内区間、首都高の2024年時点の現況をゲーム用に簡略化。建物の形と高さ、勾配、橋、駅、トンネル、接続、運行・発着は演出です。実際の運転や飛行には利用できません。周辺海域では地形の収録範囲を離れることがあります。</p>
+<h3>地図とデータの出典</h3>
+<p>国土地理院の地図と標高を加工して作成。</p>
+<a href="https://maps.gsi.go.jp/vector/" target="_blank" rel="noopener">地理院地図Vector</a>
+<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル・標高タイル</a>
+<p>国土交通省「国土数値情報」を加工して作成。下記データは CC BY 4.0。</p>
+<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html" target="_blank" rel="noopener">行政区域 2025</a>
+<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html" target="_blank" rel="noopener">鉄道 2024</a>
+<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N06-2024.html" target="_blank" rel="noopener">高速道路 2024年現況</a>
+<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+<a href="https://ourairports.com/data/" target="_blank" rel="noopener">飛行場の参考　OurAirports</a>
+</div></dialog>
+<script type="module" src="./tokyo-IU4R3S34.js" onerror="document.getElementById('message').textContent='通信を確認してください';document.getElementById('retry').hidden=false"></script></html>
