@@ -114,6 +114,23 @@ dialog a{margin:4px 0;white-space:normal;text-decoration:underline;min-height:30
 }
 @media(max-width:340px){nav button,#routes,.aux button,.aux a{padding:0 6px;font-size:11px}.keys button{width:44px}}
 @media(max-width:615px) and (orientation:landscape){#center button{width:auto}#center #play{width:70px;min-width:70px}#hint{bottom:50px;max-width:45vw}}
+#light{gap:5px;min-width:40px}
+#light::before{content:"";width:12px;height:12px;border-radius:50%;background:linear-gradient(#9f749d,#ffbe6f);box-shadow:inset 0 0 0 1px #fff5}
+body[data-sky=night] #light::before{background:radial-gradient(circle at 68% 35%,#1c3358 47%,#ffe9b5 50%)}
+body[data-sky=day] #light::before{background:#ffdf86}
+body[data-sky=rain] #light::before{background:linear-gradient(#6486ac,#b1ddeb)}
+#skies{width:min(408px,94vw)}
+#skies .box{padding:16px}
+#pickSky{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:14px}
+#pickSky button{position:relative;isolation:isolate;overflow:hidden;align-items:end;justify-content:start;padding:10px 12px;min-height:97px;color:white;background:linear-gradient(#33588e,#ffa25d 74%);border:none;font-size:15px}
+#pickSky button:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,#041b34 90%);clip-path:polygon(0 100%,0 60%,11% 60%,11% 40%,18% 40%,18% 62%,22% 62%,22% 51%,30% 51%,30% 70%,40% 70%,40% 58%,51% 58%,51% 68%,58% 68%,58% 47%,66% 47%,66% 72%,73% 72%,73% 55%,81% 55%,81% 32%,91% 32%,91% 66%,100% 66%,100% 100%);background-color:#17344b9e;z-index:-1}
+#pickSky button[data-sky=day]{background:radial-gradient(circle at 38% 26%,#fff8de 6%,transparent 7%),linear-gradient(#2995cf,#cbecf8 72%)}
+#pickSky button[data-sky=dusk]{background:radial-gradient(circle at 42% 51%,#ffefbf 6%,transparent 7%),linear-gradient(#775f90,#ffa75d 66%)}
+#pickSky button[data-sky=night]{background:radial-gradient(circle at 42% 24%,#faf2d8 5%,transparent 6%),linear-gradient(#111739,#476699 72%)}
+#pickSky button[data-sky=rain]{background:repeating-linear-gradient(108deg,transparent 0 7px,#d4e3ec36 8px,transparent 9px 17px),linear-gradient(#435670,#8fb6c6 72%)}
+#pickSky [aria-pressed=true]:after{content:"✓";position:absolute;top:8px;right:9px;background:#84edd9;color:#15334b;border-radius:50%;width:21px;height:21px;line-height:21px}
+@media(max-height:400px){#pickSky button{min-height:74px}}
+@media(max-width:375px),(max-width:700px) and (orientation:landscape){#light:before{display:none}}
 </style>
 <section id="splash"><small>TOKYO　/　EXPLORER</small><strong>東京巡り</strong><i></i><p id="message">東京の地形を準備中…</p><button id="retry" hidden onclick="location.reload()">再読み込み</button></section>
 <canvas id="scene"></canvas>
@@ -124,7 +141,7 @@ dialog a{margin:4px 0;white-space:normal;text-decoration:underline;min-height:30
 <button id="air"><svg viewBox="0 0 24 24"><path d="M10 9V5q2-7 4 0v4l8 5v2l-8-2v4l2 2v1l-4-1-4 1v-1l2-2v-4l-8 2v-2z"/></svg>飛行機</button>
 <button id="heli"><svg viewBox="0 0 24 24"><path d="M7 4h14m-7 0v4m-5 3q0-3 4-3h2q5 0 7 7 0 2-4 2h-5q-4 0-4-4L2 9V6l2 4zM13 17v3m5-3v3m-8 0h11M16 8v5h5"/></svg>ヘリ</button>
 </nav><button id="routes"><svg viewBox="0 0 24 24"><path d="M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17m6-14v17"/></svg><span id="routeLabel">場所を選ぶ</span>⌄</button></header>
-<div class="aux"><button id="light">昼間</button><button id="view">車外</button><button id="extra">逆方向</button><button id="reset">最初から</button><a href="./?v=14">湾岸版</a></div>
+<div class="aux"><button id="light" aria-haspopup="dialog" title="空を選ぶ">夕方</button><button id="view">車外</button><button id="extra">逆方向</button><button id="reset">最初から</button><a href="./?v=15">湾岸版</a></div>
 <div class="hud"><div class="badge" id="info"><small id="tag"></small><div id="title"></div><div id="bar"><div id="fill"></div></div><div id="status"></div></div><div class="badge" id="speed"></div></div>
 <button id="branch" hidden></button><button id="notice" hidden></button>
 <footer><div class="keys" id="left"></div><div class="tray" id="center"><button id="mode">自動</button><button id="play">出発</button></div><div class="keys" id="right"></div><div class="badge" id="hint"></div></footer>
@@ -132,10 +149,13 @@ dialog a{margin:4px 0;white-space:normal;text-decoration:underline;min-height:30
 <dialog id="chooser" aria-labelledby="chooseTitle"><div class="dialogHead"><div class="split"><h2 id="chooseTitle"></h2><button id="close">閉じる</button></div><div id="filters"></div><div id="find"><select id="groups" aria-label="地域または事業者"></select><input id="search" type="search" placeholder="名前で検索" aria-label="名前で検索"></div></div>
 <div id="mapBox" hidden><canvas id="map" width="840" height="510"></canvas><p>地図上の点をタップして、その上空から飛べます。</p><div class="split"><button id="minus">−</button><span id="here"></span><button id="plus">＋</button></div></div>
 <div id="result"></div></dialog>
+<dialog id="skies" aria-labelledby="skyTitle"><div class="box"><div class="split"><h2 id="skyTitle">空を選ぶ</h2><button onclick="this.closest('dialog').close()">閉じる</button></div>
+<div id="pickSky"><button data-sky="day">昼間</button><button data-sky="dusk">夕方</button><button data-sky="night">夜景</button><button data-sky="rain">雨</button></div>
+</div></dialog>
 <dialog id="credits"><div class="box"><div class="split"><h2>東京巡り　全域版</h2><button onclick="this.closest('dialog').close()">閉じる</button></div>
-<p>乗り物を選んで、黄色いボタンで自動運転。「場所を選ぶ」「路線を選ぶ」で移動できます。運転ボタンを押すと手動に切り替わります。</p>
-<p>電車は加速・減速をタップして強さを調整。車は加速・減速を長押し、左右で車線変更。「分岐」で進路を選べます。空では左右に旋回、上昇・下降と加減速を組み合わせます。</p>
-<p>鉄道の2024年データを基にした都内区間、首都高の2024年時点の現況をゲーム用に簡略化。建物の形と高さ、勾配、橋、駅、トンネル、接続、運行・発着は演出です。実際の運転や飛行には利用できません。周辺海域では地形の収録範囲を離れることがあります。</p>
+<p>乗り物を選んで、黄色いボタンで自動運転。「夕方」などの空のボタンで昼間・夕方・夜景・雨を選べます。「場所を選ぶ」「路線を選ぶ」で移動できます。運転ボタンを押すと手動に切り替わります。</p>
+<p>電車は加速・減速をタップして強さを調整。車は加速・減速を長押し、左右で車線変更。首都高は「分岐」で進路を選べます。「路線を選ぶ」から一般道にも移れます。空では左右に旋回、上昇・下降と加減速を組み合わせます。</p>
+<p>鉄道の2024年データを基にした都内区間、首都高の2024年時点の現況をゲーム用に簡略化。一般道の信号・車線、対向列車、名所、建物の形と高さ、勾配、橋、駅、トンネル、接続、運行・発着は演出です。実際の運転や飛行には利用できません。周辺海域では地形の収録範囲を離れることがあります。</p>
 <h3>地図とデータの出典</h3>
 <p>国土地理院の地図と標高を加工して作成。</p>
 <a href="https://maps.gsi.go.jp/vector/" target="_blank" rel="noopener">地理院地図Vector</a>
@@ -147,4 +167,4 @@ dialog a{margin:4px 0;white-space:normal;text-decoration:underline;min-height:30
 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
 <a href="https://ourairports.com/data/" target="_blank" rel="noopener">飛行場の参考　OurAirports</a>
 </div></dialog>
-<script type="module" src="./tokyo-IU4R3S34.js" onerror="document.getElementById('message').textContent='通信を確認してください';document.getElementById('retry').hidden=false"></script></html>
+<script type="module" src="./tokyo-D7FXJVPG.js" onerror="document.getElementById('message').textContent='通信を確認してください';document.getElementById('retry').hidden=false"></script></html>
