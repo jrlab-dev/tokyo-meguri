@@ -1,48 +1,102 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>東京巡り｜湾岸線と羽田の空</title>
-<link rel="preload" href="./maps/bay-218fdd025ae3.bin" as="fetch" crossorigin>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>東京巡り｜湾岸を電車・車・飛行機・ヘリで</title>
+<link rel="preload" href="./maps/bay-9a0d9d8aa8b8.bin" as="fetch" crossorigin>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#112a3e;color:white;overflow:hidden;font:14px system-ui,sans-serif;--gold:#ffd895;--mint:#75edd6}
-canvas{position:fixed;inset:0;z-index:-2}body:before{content:'';position:fixed;inset:0;background:linear-gradient(#0a1e34a8,transparent 29%,transparent 64%,#061727cf);z-index:-1;pointer-events:none}
-main,footer{position:fixed;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between}
-main{top:max(20px,env(safe-area-inset-top))}button,nav,aside{color:#fff;background:#10283df0;border:1px solid #ffffff38;border-radius:26px;font:bold 14px system-ui;padding:11px 18px;cursor:pointer}
-nav{display:flex;padding:4px}nav button{background:none;border:none;white-space:nowrap}button:active,button.selected{background:var(--mint);color:#10283d}
-#air.selected,#play{background:var(--gold);color:#142e40}
-h1{margin:0;font-size:19px;letter-spacing:1px;text-shadow:0 1px 6px #071c33}small{display:block;font:10px monospace;letter-spacing:2px;margin-bottom:4px;color:#fff2ce}
-#place{position:fixed;left:4%;top:18%;text-shadow:0 1px 6px #081728;font-size:21px;font-weight:bold;pointer-events:none}
-aside{position:fixed;right:4%;top:18%;font:13px monospace;cursor:auto;pointer-events:none}
-#status{font:12px system-ui;margin-top:6px}#line{width:165px;height:4px;background:#ffffff55;border-radius:2px;margin-top:8px;overflow:hidden}#fill{height:100%;background:var(--mint)}
-footer{bottom:calc(34px + env(safe-area-inset-bottom));justify-content:center;gap:7px}
-#help{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));width:100%;text-align:center;pointer-events:none;text-shadow:0 1px 4px black;font-weight:bold}
-#play{min-width:106px}a{position:fixed;right:3%;bottom:max(6px,env(safe-area-inset-bottom));color:white;font-size:10px;text-shadow:0 1px 4px black}
-#options{display:flex;gap:5px}#controls{display:flex;gap:6px;justify-content:center}
-@media(max-width:720px){h1{font-size:15px}small{font-size:9px}main{flex-wrap:wrap;row-gap:9px}#options{order:3;width:100%;justify-content:center}#options button{font-size:12px;padding:7px 13px}button{font-size:13px;padding:11px 12px}#place,aside{top:calc(115px + env(safe-area-inset-top))}#place{font-size:17px}aside{font-size:12px;padding:9px}#line{width:135px}#help{font-size:12px}footer{flex-wrap:wrap}#play{min-width:83px}#controls{gap:4px}#controls button{padding:12px 10px}}
-@media(max-height:550px){main{top:8px;flex-wrap:nowrap}h1{display:none}#options{width:auto}#place,aside{top:69px;font-size:13px}button{padding:7px 13px}#help{bottom:74px}footer{bottom:24px}#line{margin-top:4px}}
-@media(max-width:365px){h1{font-size:12px}#controls button{padding:12px 7px}#line{width:113px}}
-[hidden]{display:none!important}
-#splash{position:fixed;inset:0;z-index:5;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 92%,#477884,#132e41 65%,#0b1b2a)}
-#splash strong{font-size:clamp(30px,7vw,48px);letter-spacing:.18em;margin:12px 0}
-#splash small{font-size:12px;color:var(--mint);letter-spacing:.28em}
-#splash p{font-size:14px;margin:12px auto;color:#e6f5fd}
+[hidden],#help:empty{display:none!important}
+body{margin:0;background:#12283c;color:white;overflow:hidden;font:14px system-ui,sans-serif;--gold:#ffd891;--mint:#83eed3;--ink:#0b2237;--glass:#0a2339e8;--x:max(3vw,env(safe-area-inset-left),env(safe-area-inset-right));--y:max(14px,env(safe-area-inset-top));--b:max(4px,env(safe-area-inset-bottom))}
+canvas{position:fixed;inset:0;z-index:-2}body:before{content:'';position:fixed;inset:0;background:linear-gradient(#071c32ad,transparent 33%,transparent 68%,#041930db);z-index:-1;pointer-events:none}
+main,footer,#options,nav,#center,.keys{display:flex;gap:6px;align-items:center}
+main,footer{position:fixed;left:var(--x);right:var(--x);justify-content:space-between}
+main{top:var(--y)}
+h1{margin:0;font-size:22px;text-shadow:0 1px 6px #0009;letter-spacing:.08em}
+small{display:block;color:var(--mint);font:700 10px system-ui;letter-spacing:.17em}
+button,nav,aside,#place,#help{color:#fff;background:var(--glass);border:1px solid #ffffff30;border-radius:14px;font:650 14px system-ui;padding:0 14px;white-space:nowrap}
+button{cursor:pointer;min-height:44px}
+nav{padding:4px;gap:1px;border-radius:18px}
+nav button{background:none;border:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px}
+svg{height:19px;width:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+button:active,button.selected,.pressed{background:var(--mint);color:var(--ink)}
+#options button{font-size:13px;padding:0 11px}
+#place,aside{position:fixed;top:calc(var(--y) + 64px);font-variant-numeric:tabular-nums}
+#place{left:var(--x);padding:12px 16px;min-width:190px}
+#name{display:block;font-size:19px;margin-top:3px}
+#line{height:3px;background:#ffffff38;margin:8px 0 6px;border-radius:3px;overflow:hidden}
+#fill{height:100%;background:var(--mint)}
+#status{font-weight:500;font-size:13px}
+aside{right:var(--x);padding:9px 14px;font-size:18px;color:var(--gold)}
+footer{bottom:calc(var(--b) + 25px);pointer-events:none}
+footer button{pointer-events:auto;min-height:56px;min-width:70px}
+#center{position:absolute;left:50%;transform:translateX(-50%)}
+#play{background:var(--gold);color:var(--ink);min-width:105px;font-size:16px}
+#play:active{background:#fff}
+#help{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);font-size:13px;padding:7px 13px}
+.keys{display:grid;grid-template-columns:repeat(2,auto)}
+.keys button:only-child{grid-column:1/3}
+#rightKeys button:last-child,#leftKeys button[data-k=plus]{border-color:#83eed393}
+body[data-ride=air] #rightKeys{grid-template-columns:auto}
+a{position:fixed;bottom:var(--b);left:50%;transform:translateX(-50%);font-size:10px;white-space:nowrap;text-decoration:none;color:#e8f3ff;line-height:18px;text-shadow:0 1px 3px #000}
+#splash{position:fixed;inset:0;z-index:10;display:grid;place-content:center;background:linear-gradient(160deg,#184359,#071c30);text-align:center}
+#splash strong{font-size:36px;letter-spacing:.12em}
 #splash i{display:block;width:160px;height:3px;overflow:hidden;margin:10px auto;background:#ffffff27;border-radius:2px}
 #splash i:before{content:'';display:block;background:var(--gold);width:62px;height:100%;animation:rail 1.5s ease-in-out infinite alternate}
 @keyframes rail{from{transform:translateX(-4px)}to{transform:translateX(106px)}}
-#rescue{position:fixed;right:4%;top:35%;font-size:12px;padding:9px 14px;color:var(--gold)}
-footer{gap:5px}#controls{gap:4px}
-a{bottom:max(3px,env(safe-area-inset-bottom));background:#071e3290;padding:3px 6px;border-radius:4px}
-@media(max-width:440px){
- #controls button{padding:11px 9px}
- #play{min-width:73px}
- #help{font-size:12px}
- footer{left:1%;right:1%}
+#rescue,#notice{position:fixed;right:var(--x);top:38%;font-size:13px;color:var(--gold);z-index:3}
+#notice{top:50%}
+@media(max-width:1050px){
+ h1{display:none}nav button{padding:0 9px}#options button{padding:0 8px}
 }
-@media(max-width:359px){#controls button{padding:9px 6px}#play{min-width:65px}}
+@media(max-width:760px),(orientation:portrait){
+ main{display:grid;justify-content:center;justify-items:center;gap:6px}
+ nav button{min-width:19vw;padding:0 6px;font-size:13px;gap:4px}
+ #options{gap:4px}#options button{padding:0 9px;min-height:37px;font-size:12px;border-radius:12px}
+ #place,aside{top:calc(var(--y) + 103px)}
+ #place{min-width:150px;padding:9px 12px}#name{font-size:16px}#status{font-size:12px}aside{padding:9px;font-size:15px}
+}
+@media(max-width:600px){
+ footer{--kw:clamp(48px,14vw,68px)}
+ footer button{min-height:48px;min-width:0;font-size:13px;padding:0 3px;border-radius:13px}
+ .keys{gap:4px}.keys button{width:var(--kw)}.keys button:only-child{width:calc(var(--kw)*2 + 4px)}
+ #center{flex-direction:column;gap:4px}#center button{min-width:0;width:clamp(74px,24vw,100px);font-size:14px}
+ body:is([data-ride=rail],[data-ride=car],[data-ride=tour]) footer{align-items:flex-end}
+ body:is([data-ride=rail],[data-ride=car],[data-ride=tour]) #center{position:static;transform:none}
+ #help{font-size:12px;padding:7px 9px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ body{--y:max(5px,env(safe-area-inset-top));--x:max(10px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ main{display:flex;justify-content:space-between}
+ nav{padding:2px}nav button{min-width:0;min-height:34px;padding:0 9px;font-size:13px}svg{display:none}
+ #options{gap:3px}#options button{font-size:12px;padding:0 8px;min-height:36px}
+ #place,aside{top:calc(var(--y) + 46px);padding:5px 10px}#place{min-width:150px}#tag{display:none}
+ #name{font-size:14px;margin:0}#status{font-size:11px}#line{margin:4px 0;height:2px}aside{font-size:15px}
+ footer{bottom:calc(var(--b) + 14px);align-items:flex-end}
+ footer button{min-width:57px;padding:0 6px;font-size:13px;min-height:43px}
+ #center{bottom:0;flex-direction:row}#play{font-size:14px;min-width:82px}
+ #help{position:fixed;bottom:calc(var(--b) + 64px);padding:4px 7px;font-size:11px}
+ a{font-size:9px;line-height:14px}
+}
+@media(max-width:680px) and (orientation:landscape){
+ nav button,#options button{padding:0 5px;font-size:11px}
+}
+@media(max-width:365px){
+ #options button{padding:0 6px}nav button{min-width:21vw}svg{width:15px}
+ #help{font-size:11px}a{font-size:9px}
+}
+@media(max-height:510px) and (orientation:landscape){
+body[data-ride=car] #help{left:var(--x);transform:none}
+}
 </style>
 <section id="splash"><small>TOKYO / BAY</small><strong>東京巡り</strong><i></i><p id="note" role="status">湾岸の地図を読み込み中…</p><button id="retry" onclick="location.reload()" hidden>再読み込み</button></section>
-<button id="rescue" hidden>地図を再取得</button>
-<main><h1><small>TOKYO  /  BAY</small>東京巡り</h1><nav><button id="rail">電車</button><button id="air">飛行機</button></nav><div id="options"><button id="light">昼にする</button><button id="view">車外</button><button id="reset">最初から</button></div></main>
+<button id="rescue" hidden>地図を再取得</button><button id="notice" hidden></button>
+<main><h1><small>TOKYO / BAY</small>東京巡り</h1>
+<nav aria-label="乗り物">
+<button id="rail"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M6 11h12M9 15h.1m6 0h.1M9 18l-3 4m9-4 3 4M8 6h8"/></svg>電車</button>
+<button id="car"><svg viewBox="0 0 24 24"><path d="M4 11l2-5q.5-1 2-1h8q1.5 0 2 1l2 5M4 11h16l1 2v5H3v-5zM5 18v2m14-2v2M6 14h2m8 0h2"/></svg>車</button>
+<button id="air"><svg viewBox="0 0 24 24"><path d="M10 9V5q2-7 4 0v4l8 5v2l-8-2v4l2 2v1l-4-1-4 1v-1l2-2v-4l-8 2v-2z"/></svg>飛行機</button>
+<button id="heli"><svg viewBox="0 0 24 24"><path d="M7 4h14m-7 0v4m-5 3q0-3 4-3h2q5 0 7 7 0 2-4 2h-5q-4 0-4-4L2 9V6l2 4zM13 17v3m5-3v3m-8 0h11M16 8v5h5"/></svg>ヘリ</button>
+</nav>
+<div id="options"><button id="light">昼間</button><button id="view">車外</button><button id="extra" hidden></button><button id="tour" hidden></button><button id="reset">最初から</button></div></main>
 <div id="place"><small id="tag"></small><span id="name"></span><div id="line"><div id="fill"></div></div><div id="status"></div></div>
-<aside id="meter">東京湾を読み込み中…</aside><div id="help"></div>
-<footer><button id="mode">自動</button><button id="play">出発</button><div id="controls"></div></footer>
-<a href="https://maps.gsi.go.jp/vector/" target="_blank" rel="noopener">国土地理院 地理院地図Vectorを加工　駅・高架・建物は概略</a>
-<script type="module" src="./bay-ZKMAGS3N.js" onerror="document.getElementById('note').textContent='通信を確認して再読み込みしてください';document.getElementById('retry').hidden=false"></script></html>
+<aside id="meter"></aside>
+<footer><div id="help"></div><div class="keys" id="leftKeys"></div><div id="center"><button id="mode" title="自動と手動を切り替え">自動</button><button id="play">出発</button></div><div class="keys" id="rightKeys"></div></footer>
+<a href="https://maps.gsi.go.jp/vector/" target="_blank" rel="noopener">国土地理院 地理院地図Vectorを加工　地形・施設はゲーム用の概略</a>
+<script type="module" src="./bay-RHHBRLZG.js" onerror="document.getElementById('note').textContent='通信を確認して再読み込みしてください';document.getElementById('retry').hidden=false"></script></html>
