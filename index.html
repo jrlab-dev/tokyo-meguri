@@ -1,5 +1,6 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>東京巡り｜湾岸を電車・車・飛行機・ヘリで</title>
-<link rel="preload" href="./maps/bay-9a0d9d8aa8b8.bin" as="fetch" crossorigin>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>東京巡りは「旅とレール」に移転しました</title>
+<link rel="canonical" href="https://travel.jr-genius.jp/">
+<link rel="preconnect" href="https://travel.jr-genius.jp">
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 [hidden],#help:empty{display:none!important}
@@ -90,7 +91,7 @@ body[data-ride=car] #help{left:var(--x);transform:none}
 @media(max-height:510px) and (orientation:landscape){main{flex-wrap:nowrap;justify-content:space-between}#options{width:auto}#toAtlas{min-height:36px;font-size:12px;padding:0 8px}}
 @media(max-height:510px) and (max-width:660px) and (orientation:landscape){#toAtlas{position:fixed;left:auto;bottom:auto;right:var(--x);top:calc(var(--y) + 89px)}}
 </style>
-<section id="splash"><small>TOKYO / BAY</small><strong>東京巡り</strong><i></i><p id="note" role="status">湾岸の地図を読み込み中…</p><button id="retry" onclick="location.reload()" hidden>再読み込み</button></section>
+<section id="splash"><small>TOKYO / BAY</small><strong>旅とレール</strong><i></i><p id="note" role="status">新しい旅の入口を確認中…</p><a id="destination" style="color:#a7f2e2" href="https://travel.jr-genius.jp/">新サイトを開く ↗</a><button id="retry" onclick="location.reload()" hidden>再読み込み</button></section>
 <button id="rescue" hidden>地図を再取得</button><button id="notice" hidden></button>
 <main><h1><small>TOKYO / BAY</small>東京巡り</h1>
 <nav aria-label="乗り物">
@@ -98,10 +99,40 @@ body[data-ride=car] #help{left:var(--x);transform:none}
 <button id="car"><svg viewBox="0 0 24 24"><path d="M4 11l2-5q.5-1 2-1h8q1.5 0 2 1l2 5M4 11h16l1 2v5H3v-5zM5 18v2m14-2v2M6 14h2m8 0h2"/></svg>車</button>
 <button id="air"><svg viewBox="0 0 24 24"><path d="M10 9V5q2-7 4 0v4l8 5v2l-8-2v4l2 2v1l-4-1-4 1v-1l2-2v-4l-8 2v-2z"/></svg>飛行機</button>
 <button id="heli"><svg viewBox="0 0 24 24"><path d="M7 4h14m-7 0v4m-5 3q0-3 4-3h2q5 0 7 7 0 2-4 2h-5q-4 0-4-4L2 9V6l2 4zM13 17v3m5-3v3m-8 0h11M16 8v5h5"/></svg>ヘリ</button>
-</nav><a id="toAtlas" href="./atlas.html?v=16">東京全域 ↗</a>
+</nav><a id="toAtlas" href="https://travel.jr-genius.jp/">旅とレール ↗</a>
 <div id="options"><button id="light">昼間</button><button id="view">車外</button><button id="extra" hidden></button><button id="tour" hidden></button><button id="reset">最初から</button></div></main>
 <div id="place"><small id="tag"></small><span id="name"></span><div id="line"><div id="fill"></div></div><div id="status"></div></div>
 <aside id="meter"></aside>
 <footer><div id="help"></div><div class="keys" id="leftKeys"></div><div id="center"><button id="mode" title="自動と手動を切り替え">自動</button><button id="play">出発</button></div><div class="keys" id="rightKeys"></div></footer>
 <a href="https://maps.gsi.go.jp/vector/" target="_blank" rel="noopener">国土地理院 地理院地図Vectorを加工　地形・施設はゲーム用の概略</a>
-<script type="module" src="./bay-RHHBRLZG.js" onerror="document.getElementById('note').textContent='通信を確認して再読み込みしてください';document.getElementById('retry').hidden=false"></script></html>
+<script type="module">
+const target = new URL("https://travel.jr-genius.jp/")
+const params = new URLSearchParams(location.search)
+if (target.pathname === "/" && params.has("mode")) target.pathname = "/bay"
+for (const key of ["mode", "route", "sky", "stop", "view"]) {
+  if (params.has(key)) target.searchParams.set(key, params.get(key))
+}
+document.getElementById("destination").href = target.href
+// Keep the original game available while a network still has stale DNS.
+function available() {
+  return new Promise(resolve => {
+    const probe = new Image()
+    const timer = setTimeout(() => resolve(false), 5000)
+    probe.onload = () => { clearTimeout(timer); resolve(true) }
+    probe.onerror = () => { clearTimeout(timer); resolve(false) }
+    probe.referrerPolicy = "no-referrer"
+    probe.src = new URL("/express.jpg", target).href
+  })
+}
+if (await available()) {
+  location.replace(target.href)
+} else {
+  document.getElementById("note").textContent = "通信を確認し、東京巡りを開いています…"
+  try {
+    await import("./bay-RHHBRLZG.js")
+  } catch {
+    document.getElementById("note").textContent = "通信を確認して再読み込みしてください"
+    document.getElementById("retry").hidden = false
+  }
+}
+</script></html>
